@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Stores tech articles scraped from external sources (Hashnode, Dev.to, etc.)
+model Article {
+  id          String   @id @default(uuid())
+  externalId  String   @unique              /// Hashnode post ID — deduplication key
+  title       String
+  slug        String
+  brief       String   @db.Text             /// Article summary/excerpt
+  url         String
+  coverImage  String?                       /// Nullable — not all posts have cover images
+  author      String
+  source      String   @default("hashnode") /// Source platform identifier
+  publishedAt DateTime
+  scrapedAt   DateTime @default(now())
+  tags        String[] @default([])         /// PostgreSQL native array type
+
+  @@index([source])
+  @@index([publishedAt])
+  @@map("articles")
+}
