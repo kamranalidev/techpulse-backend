@@ -23,6 +23,14 @@ export const appConfig = () => ({
     batchSize: parseInt(process.env['SCRAPER_BATCH_SIZE'] ?? '20', 10),
     maxRetries: 3,
   },
+  ai: {
+    anthropicApiKey: process.env['ANTHROPIC_API_KEY'],
+    openaiApiKey: process.env['OPENAI_API_KEY'],
+  },
+  enrichment: {
+    cron: process.env['ENRICHMENT_CRON'] ?? '*/5 * * * *',
+    batchSize: parseInt(process.env['ENRICHMENT_BATCH_SIZE'] ?? '5', 10),
+  },
 });
 
 export type AppConfig = ReturnType<typeof appConfig>;

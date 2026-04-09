@@ -22,7 +22,13 @@ model Article {
   scrapedAt   DateTime @default(now())
   tags        String[] @default([])         /// PostgreSQL native array type
 
+  // AI-enriched fields
+  summary     String?   @db.Text            /// AI-generated summary (via Anthropic Claude)
+  embedding   Unsupported("vector(1536)")?  /// Semantic embedding (via OpenAI text-embedding-3-small)
+  processedAt DateTime?                     /// NULL = not yet AI-processed
+
   @@index([source])
   @@index([publishedAt])
+  @@index([processedAt])
   @@map("articles")
 }

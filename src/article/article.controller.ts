@@ -1,6 +1,9 @@
 import { Controller, Get, Param, Query, Logger } from '@nestjs/common';
 import { ArticleService } from './article.service.js';
-import { ArticleResponseDto } from './dto/article-response.dto.js';
+import {
+  ArticleResponseDto,
+  SearchResultDto,
+} from './dto/article-response.dto.js';
 
 /**
  * ArticleController — REST API endpoints for article access.
@@ -52,6 +55,29 @@ export class ArticleController {
   async count(): Promise<{ count: number }> {
     const count = await this.articleService.getArticleCount();
     return { count };
+  }
+
+  /**
+   * GET /articles/search?q=kubernetes+security&limit=10
+   * Semantic search — finds articles by meaning, not just keywords.
+   *
+   * WHY GET AND NOT POST?
+   * Search is a read-only operation with no side effects, which is
+   * semantically a GET. The query is passed as a query parameter.
+   */
+  @Get('search')
+  async search(
+    @Query('q') query?: string,
+    @Query('limit') limit?: string,
+  ): Promise<SearchResultDto[]> {
+    if (!query || query.trim().length === 0) {
+      return [];
+    }
+
+    return this.articleService.semanticSearch(
+      query.trim(),
+      limit ? parseInt(limit, 10) : 10,
+    );
   }
 
   /**
